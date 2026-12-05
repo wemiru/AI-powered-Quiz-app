@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examiner Portal - Add Question</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }
+        .field { margin-bottom: 14px; }
+        label { display: block; font-weight: bold; margin-bottom: 4px; }
+        input[type="text"], select { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { padding: 10px 18px; font-size: 15px; cursor: pointer; }
+        .status-ok { color: #15803d; font-weight: bold; margin-top: 14px; }
+        .status-err { color: #b91c1c; font-weight: bold; margin-top: 14px; }
+    </style>
+</head>
+<body>
+    <h1>Examiner Portal</h1>
+    <h2>Add Question to data.json</h2>
+
+    <form id="add-question-form">
+        <div class="field">
+            <label for="q-text">Question Text</label>
+            <input type="text" id="q-text" required>
+        </div>
+        <div class="field">
+            <label for="opt-a">Option A</label>
+            <input type="text" id="opt-a" required>
+        </div>
+        <div class="field">
+            <label for="opt-b">Option B</label>
+            <input type="text" id="opt-b" required>
+        </div>
+        <div class="field">
+            <label for="opt-c">Option C</label>
+            <input type="text" id="opt-c" required>
+        </div>
+        <div class="field">
+            <label for="opt-d">Option D</label>
+            <input type="text" id="opt-d" required>
+        </div>
+        <div class="field">
+            <label for="q-answer">Correct Option</label>
+            <select id="q-answer">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+            </select>
+        </div>
+        <button type="submit">Save Question</button>
+    </form>
+
+    <div id="status-msg"></div>
+
+    <script>
+        document.getElementById("add-question-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const options = {
+                A: document.getElementById("opt-a").value.trim(),
+                B: document.getElementById("opt-b").value.trim(),
+                C: document.getElementById("opt-c").value.trim(),
+                D: document.getElementById("opt-d").value.trim()
+            };
+            const answerKey = document.getElementById("q-answer").value;
+            const payload = {
+                question: document.getElementById("q-text").value.trim(),
+                options,
+                answer: options[answerKey]
+            };
+
+            const statusEl = document.getElementById("status-msg");
+            const response = await fetch("/api/questions", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                statusEl.className = "status-ok";
+                statusEl.textContent = `Question saved. Total questions in data.json: ${data.total_questions}`;
+                event.target.reset();
+            } else {
+                statusEl.className = "status-err";
+                statusEl.textContent = data.error || "Failed to save question.";
+            }
+        });
+    </script>
+</body>
+</html>

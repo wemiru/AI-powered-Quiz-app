@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }
+        .summary-card { border: 1px solid #ccc; border-radius: 6px; padding: 18px; margin-bottom: 24px; background: #fafafa; }
+        .grade-badge { font-size: 22px; font-weight: bold; color: #1d4ed8; }
+        .item-card { border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px 18px; margin-bottom: 12px; }
+        .correct { color: #15803d; font-weight: bold; }
+        .incorrect { color: #b91c1c; font-weight: bold; }
+        .retake-link { display: inline-block; margin-top: 12px; padding: 10px 18px; background: #1d4ed8; color: #fff; text-decoration: none; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Quiz Results</h1>
+
+    <div class="summary-card">
+        <h2>Score: {{ report.score }} / {{ report.total }} ({{ report.percentage }}%)</h2>
+        <div class="grade-badge">Grade: {{ report.grade }}</div>
+        <a class="retake-link" href="/">Take Quiz Again</a>
+    </div>
+
+    <h2>Question Breakdown</h2>
+    {% for item in report.results %}
+    <div class="item-card">
+        <div>
+            <strong>{{ item.question_number }}. {{ item.question }}</strong> —
+            {% if item.correct %}
+            <span class="correct">Correct</span>
+            {% else %}
+            <span class="incorrect">Incorrect</span>
+            {% endif %}
+        </div>
+        <div>Your answer: {{ item.selected | join(", ") if item.selected else "No answer selected" }}</div>
+        <div>Correct answer: {{ item.correct_answer }}</div>
+    </div>
+    {% endfor %}
+</body>
+</html>
